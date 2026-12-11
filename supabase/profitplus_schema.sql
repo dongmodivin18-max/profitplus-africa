@@ -114,3 +114,8 @@ create policy "Admins read all transactions" on public.transactions
 -- update public.profiles
 -- set role = 'admin'
 -- where id = (select id from auth.users where email = 'OWNER_EMAIL_HERE');
+
+
+-- Prevent a normal account from changing its own role through the public API.
+-- Profile editing can be re-enabled later with column-level grants for safe fields only.
+revoke update on public.profiles from authenticated;
