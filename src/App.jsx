@@ -5,7 +5,7 @@ import PaymentCenter from './PaymentCenter'
 
 const money = n => new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(Number(n || 0)) + ' FCFA'
 const friendlyDate = value => new Intl.DateTimeFormat('fr-FR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(value))
-function Brand(){return <div className="brand"><span className="brand-mark">P</span><span>ProfitPlus <b>Africa</b></span></div>}
+function Brand(){return <div className="brand"><span className="brand-mark" aria-hidden="true"><svg viewBox="0 0 40 40" role="img"><path d="M9 29V11h10.5a7 7 0 0 1 0 14H15" fill="none" stroke="currentColor" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round"/><path d="M22 29l5-7 4 3 5-8" fill="none" stroke="#b9f3d8" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/><path d="M31 17h5v5" fill="none" stroke="#b9f3d8" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span className="brand-wordmark">ProfitPlus <b>Africa</b><small>GESTION COMMERCIALE</small></span></div>}
 function ProductPromo(){return <section className="product-promo"><div className="product-promo-icon">⚽</div><div className="product-promo-copy"><span className="product-promo-kicker">UNE AUTRE SOLUTION DIVINOSARL</span><h3>Découvrez <strong>DivinBot</strong></h3><p>Analyses football et coupons sportifs sur une plateforme dédiée.</p></div><a className="product-promo-link" href="https://divinobotv3.vercel.app/dashboard.html" target="_blank" rel="noreferrer">Découvrir DivinBot <ArrowUpRight size={16}/></a></section>}
 
 function App(){
