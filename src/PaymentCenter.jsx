@@ -10,9 +10,9 @@ const accounts = {
 const dateLabel = value => new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value))
 const statusLabel = { pending: 'En attente', approved: 'Approuvé', rejected: 'Refusé' }
 
-export default function PaymentCenter({ user, profile, isAdmin, onBack, onUpdated }) {
+export default function PaymentCenter({ user, profile, initialPlan, isAdmin, onBack, onUpdated }) {
   const [method, setMethod] = useState('ORANGE')
-  const [plan, setPlan] = useState(profile?.subscription_plan || 'pro')
+  const [plan, setPlan] = useState(initialPlan || profile?.subscription_plan || 'pro')
   const plans = { pro: { name: 'Pro', amount: 2500, description: 'Ventes, dépenses, bénéfices, clients et rapports' }, business: { name: 'Business', amount: 5000, description: 'Toutes les fonctions Pro + gestion des stocks' } }
   const selectedPlan = plans[plan]
   const [payerPhone, setPayerPhone] = useState('')
