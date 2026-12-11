@@ -53,7 +53,7 @@ export default function StockManager({ user, onBack }) {
   }
   const addMovement = async e => {
     e.preventDefault()
-    if (!selected || Number(movementQty) <= 0) return
+    if (!selected || movementQty === '' || (movementType === 'adjustment' ? Number(movementQty) < 0 : Number(movementQty) <= 0)) return
     setBusy(true); setError(''); setNotice('')
     const { error } = await supabase.from('stock_movements').insert({
       user_id: user.id, product_id: selected, movement_type: movementType,
@@ -102,7 +102,7 @@ export default function StockManager({ user, onBack }) {
         <form className="stock-form" onSubmit={addMovement}>
           <label>Produit<select required value={selected} onChange={e=>setSelected(e.target.value)}><option value="">Choisir un produit</option>{products.map(p=><option key={p.id} value={p.id}>{p.name} · {p.quantity} {p.unit}</option>)}</select></label>
           <label>Type<select value={movementType} onChange={e=>setMovementType(e.target.value)}><option value="in">Entrée</option><option value="out">Sortie</option><option value="adjustment">Ajuster le stock à</option></select></label>
-          <label>Quantité<input required type="number" min="0.001" step="0.001" value={movementQty} onChange={e=>setMovementQty(e.target.value)} /></label>
+          <label>{movementType === 'adjustment' ? 'Nouvelle quantité' : 'Quantité'}<input required type="number" min={movementType === 'adjustment' ? '0' : '0.001'} step="0.001" value={movementQty} onChange={e=>setMovementQty(e.target.value)} /></label>
           <label>Note<input value={movementNote} onChange={e=>setMovementNote(e.target.value)} placeholder="Motif du mouvement"/></label>
           <button className="btn btn-primary" disabled={busy || !products.length}><Plus size={16}/> Enregistrer le mouvement</button>
         </form>
