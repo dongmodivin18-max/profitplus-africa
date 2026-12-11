@@ -5,8 +5,11 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   full_name text not null default '',
   business_name text not null default '',
+  role text not null default 'user' check (role in ('user', 'admin')),
   created_at timestamptz not null default now()
 );
+
+alter table public.profiles add column if not exists role text not null default 'user';
 
 create table if not exists public.transactions (
   id uuid primary key default gen_random_uuid(),
@@ -79,3 +82,35 @@ drop trigger if exists on_profitplus_auth_user_created on auth.users;
 create trigger on_profitplus_auth_user_created
   after insert on auth.users
   for each row execute procedure public.handle_new_profitplus_user();
+
+
+-- Helper SECURITY DEFINER to check admin role without RLS recursion.
+create or replace function public.is_profitplus_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = (select auth.uid()) and role = 'admin'
+  );
+$$;
+
+revoke all on function public.is_profitplus_admin() from public, anon;
+grant execute on function public.is_profitplus_admin() to authenticated;
+
+drop policy if exists "Admins read all profiles" on public.profiles;
+create policy "Admins read all profiles" on public.profiles
+  for select to authenticated using (public.is_profitplus_admin());
+
+drop policy if exists "Admins read all transactions" on public.transactions;
+create policy "Admins read all transactions" on public.transactions
+  for select to authenticated using (public.is_profitplus_admin());
+
+-- IMPORTANT: Promote the owner account manually in Supabase SQL Editor after
+-- registering that account. Replace the email with the owner's exact login:
+-- update public.profiles
+-- set role = 'admin'
+-- where id = (select id from auth.users where email = 'OWNER_EMAIL_HERE');
