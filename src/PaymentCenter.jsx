@@ -28,7 +28,7 @@ export default function PaymentCenter({ user, profile, initialPlan, isAdmin, onB
   const load = async () => {
     setError('')
     const query = supabase.from('payment_requests')
-      .select('id,user_id,payment_method,amount,payer_phone,transaction_reference,proof_path,status,admin_note,created_at,reviewed_at')
+      .select('id,user_id,payment_method,amount,plan_code,payer_phone,transaction_reference,proof_path,status,admin_note,created_at,reviewed_at')
       .order('created_at', { ascending: false })
     const { data, error } = isAdmin ? await query.limit(200) : await query.eq('user_id', user.id).limit(30)
     if (error) { setError(error.message); return }
