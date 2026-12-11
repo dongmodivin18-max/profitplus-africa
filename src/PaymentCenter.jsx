@@ -12,6 +12,9 @@ const statusLabel = { pending: 'En attente', approved: 'Approuvé', rejected: 'R
 
 export default function PaymentCenter({ user, profile, isAdmin, onBack }) {
   const [method, setMethod] = useState('ORANGE')
+  const [plan, setPlan] = useState('pro')
+  const plans = { pro: { name: 'Pro', amount: 2500, description: 'Ventes, dépenses, bénéfices, clients et rapports' }, business: { name: 'Business', amount: 5000, description: 'Toutes les fonctions Pro + gestion des stocks' } }
+  const selectedPlan = plans[plan]
   const [payerPhone, setPayerPhone] = useState('')
   const [reference, setReference] = useState('')
   const [proof, setProof] = useState(null)
@@ -58,7 +61,7 @@ export default function PaymentCenter({ user, profile, isAdmin, onBack }) {
       const upload = await supabase.storage.from('payment-proofs').upload(path, proof, { contentType: proof.type, upsert: false })
       if (upload.error) throw upload.error
       const result = await supabase.from('payment_requests').insert({
-        user_id: user.id, payment_method: method, amount: 2500,
+        user_id: user.id, payment_method: method, amount: selectedPlan.amount, plan_code: plan,
         payer_phone: payerPhone.trim(), transaction_reference: reference.trim(), proof_path: path
       })
       if (result.error) {
@@ -79,7 +82,7 @@ export default function PaymentCenter({ user, profile, isAdmin, onBack }) {
       p_payment_id: id, p_decision: decision, p_note: null
     })
     if (error) setError(error.message)
-    else { setNotice(decision === 'approved' ? 'Paiement approuvé. Les 30 jours ont été ajoutés au compte.' : 'Demande refusée.'); await load() }
+    else { setNotice(decision === 'approved' ? 'Paiement approuvé. La formule a été activée pour 30 jours.' : 'Demande refusée.'); await load() }
     setBusy(false)
   }
 
@@ -93,18 +96,18 @@ export default function PaymentCenter({ user, profile, isAdmin, onBack }) {
       <button className="btn btn-outline" onClick={load}><RefreshCw size={15}/> Actualiser</button>
     </div>
     {!isAdmin && <section className="payment-plan">
-      <div><span className="plan-kicker">ABONNEMENT PROFESSIONNEL</span><h2>30 jours d’accès</h2><p>Un paiement unique, sans renouvellement automatique.</p></div>
-      <strong>{money(2500)}</strong>
+      <div><span className="plan-kicker">ABONNEMENT {profile?.subscription_plan === 'business' ? 'BUSINESS' : 'PRO'}</span><h2>{active ? 'Votre accès est actif' : 'Choisissez votre formule'}</h2><p>Chaque formule donne accès pendant 30 jours après validation du paiement.</p></div>
+      <strong>{money(profile?.subscription_plan === 'business' ? 5000 : 2500)}</strong>
       <div className={active ? 'subscription-state active' : 'subscription-state'}>{active ? 'Actif jusqu’au ' + expiry.toLocaleDateString('fr-FR') : 'Aucun abonnement actif'}</div>
     </section>}
     {!isAdmin && <section className="payment-layout">
       <div className="payment-card">
-        <h2>1. Effectuez le transfert</h2><p className="muted">Choisissez le réseau et envoyez exactement 2 500 FCFA au bénéficiaire affiché.</p>
+        <h2>1. Choisissez votre formule et payez</h2><div className="network-choice plan-choice">{Object.entries(plans).map(([key, item]) => <button type="button" key={key} className={plan === key ? 'network-option chosen' : 'network-option'} onClick={() => setPlan(key)}><b>{item.name} · {money(item.amount)}</b><small>{item.description}</small></button>)}</div><p className="muted">Choisissez le réseau et envoyez le montant exact indiqué ci-dessous.</p>
         <div className="network-choice">
           {Object.entries(accounts).map(([key, item]) => <button type="button" key={key} className={method === key ? 'network-option chosen' : 'network-option'} onClick={() => setMethod(key)}><b>{item.label}</b><small>{item.phone}</small></button>)}
         </div>
         <div className="beneficiary">
-          <span>Envoyer {money(2500)} à</span><b>{accounts[method].holder}</b><strong>{accounts[method].phone}</strong><button type="button" className="btn btn-outline" onClick={() => navigator.clipboard?.writeText(accounts[method].phone)}>Copier le numéro</button>
+          <span>Envoyer {money(selectedPlan.amount)} à</span><b>{accounts[method].holder}</b><strong>{accounts[method].phone}</strong><button type="button" className="btn btn-outline" onClick={() => navigator.clipboard?.writeText(accounts[method].phone)}>Copier le numéro</button>
         </div>
         <div className="payment-warning">Vérifiez le nom du bénéficiaire et le montant avant de confirmer votre transfert avec votre code PIN.</div>
       </div>
@@ -120,7 +123,7 @@ export default function PaymentCenter({ user, profile, isAdmin, onBack }) {
     <section className="payment-history">
       <div className="activity-head"><div><h2>{isAdmin ? 'Toutes les demandes' : 'Mes demandes'}</h2><p className="muted">{isAdmin ? 'Les abonnements ne sont activés qu’après approbation.' : 'Suivez le traitement de vos paiements.'}</p></div></div>
       {requests.length === 0 ? <div className="empty">Aucune demande de paiement pour le moment.</div> : requests.map(item => <article className="payment-request" key={item.id}>
-        <div className="request-main"><div className="request-status">{item.status === 'approved' ? <CheckCircle2/> : item.status === 'rejected' ? <XCircle/> : <Clock3/>}<b>{statusLabel[item.status]}</b></div><strong>{money(item.amount)} · {accounts[item.payment_method]?.label || item.payment_method}</strong>{isAdmin && <span className="muted">{customerProfiles[item.user_id]?.full_name || 'Client'} · {customerProfiles[item.user_id]?.business_name || customerProfiles[item.user_id]?.user_code || item.user_id.slice(0,8)}</span>}<span className="muted">{dateLabel(item.created_at)} · {item.payer_phone}</span><small>Référence : {item.transaction_reference}</small>{item.admin_note && <small>Note : {item.admin_note}</small>}</div>
+        <div className="request-main"><div className="request-status">{item.status === 'approved' ? <CheckCircle2/> : item.status === 'rejected' ? <XCircle/> : <Clock3/>}<b>{statusLabel[item.status]}</b></div><strong>{money(item.amount)} · {item.plan_code === 'business' ? 'Business' : 'Pro'} · {accounts[item.payment_method]?.label || item.payment_method}</strong>{isAdmin && <span className="muted">{customerProfiles[item.user_id]?.full_name || 'Client'} · {customerProfiles[item.user_id]?.business_name || customerProfiles[item.user_id]?.user_code || item.user_id.slice(0,8)}</span>}<span className="muted">{dateLabel(item.created_at)} · {item.payer_phone}</span><small>Référence : {item.transaction_reference}</small>{item.admin_note && <small>Note : {item.admin_note}</small>}</div>
         {isAdmin && proofUrls[item.id] && <a href={proofUrls[item.id]} target="_blank" rel="noreferrer" className="proof-link">Voir la capture</a>}
         {isAdmin && item.status === 'pending' && <div className="request-actions"><button className="btn btn-primary" disabled={busy} onClick={() => review(item.id, 'approved')}><CheckCircle2 size={15}/> Approuver</button><button className="btn btn-outline" disabled={busy} onClick={() => review(item.id, 'rejected')}><XCircle size={15}/> Refuser</button></div>}
       </article>)}
