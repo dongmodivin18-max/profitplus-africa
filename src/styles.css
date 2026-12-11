@@ -376,3 +376,68 @@ td{font-size:11px}
 .brand-wordmark{display:flex;flex-direction:column;line-height:1.05;letter-spacing:-.45px}
 .brand-wordmark small{margin-top:4px;font:700 8px 'DM Sans',sans-serif;letter-spacing:1.45px;color:#82948a}
 @media(max-width:520px){.brand-mark{width:38px;height:38px;flex-basis:38px}.brand-mark svg{width:31px;height:31px}.brand-wordmark{font-size:16px}.brand-wordmark small{font-size:7px}}
+
+
+
+/* TYPOGRAPHY + INTERACTION POLISH — preserve the existing palette and surfaces */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap');
+:root{
+  font-family:'Inter',sans-serif;
+  font-optical-sizing:auto;
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+}
+body,button,input,textarea,select{font-family:'Inter',sans-serif}
+h1,h2,h3,h4,.brand,.brand-wordmark,.stat-card strong,.payment-plan>strong,.beneficiary strong{
+  font-family:'Plus Jakarta Sans','Inter',sans-serif;
+  letter-spacing:-.035em;
+  text-rendering:optimizeLegibility;
+}
+p{line-height:1.72}
+.hero h1,.login-side h1{letter-spacing:-.052em;line-height:1.08}
+.section-heading h2,.bottom-cta h2,.dash-top h1{letter-spacing:-.045em;line-height:1.18}
+.eyebrow,.side-label,.plan-kicker,.pricing-label{letter-spacing:.12em}
+.nav-link,.side-item,.btn,.text-button,.choice,.network-option,.request-actions .btn{
+  -webkit-tap-highlight-color:transparent;
+  transition:color .18s ease,background-color .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease,opacity .18s ease;
+}
+button:not(:disabled),a.btn,.product-promo-link,.footer-whatsapp{touch-action:manipulation}
+button:focus-visible,a:focus-visible,input:focus-visible{
+  outline:3px solid rgba(21,150,107,.28);
+  outline-offset:3px;
+}
+.btn{font-weight:700;letter-spacing:-.012em;min-height:44px}
+.btn:active:not(:disabled){transform:translateY(1px) scale(.985);box-shadow:none}
+.btn:disabled{cursor:not-allowed;opacity:.58;filter:saturate(.7)}
+.nav-link{position:relative;padding:10px 2px;font-weight:600;letter-spacing:-.01em}
+.nav-link:hover{transform:translateY(-1px)}
+.brand-button:active,.mobile-menu:active,.icon-button:active,.side-item:active,.choice:active,.network-option:active{
+  transform:scale(.975)
+}
+.brand-button,.mobile-menu,.icon-button,.side-item,.choice,.network-option{transition:all .18s ease}
+.feature-card,.stat-card,.activity-card,.payment-card,.payment-history,.login-card{
+  transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease;
+}
+.feature-card:hover,.stat-card:hover{
+  transform:translateY(-2px);
+  border-color:#dce9e0;
+  box-shadow:0 10px 28px rgba(16,55,36,.055);
+}
+.login-card input,.modal input,.payment-card input:not([type=file]){
+  font-size:14px;
+  font-weight:500;
+  letter-spacing:-.01em;
+  transition:border-color .18s ease,box-shadow .18s ease,background-color .18s ease;
+}
+.login-card input::placeholder,.modal input::placeholder,.payment-card input::placeholder{color:#a0aaa3;font-weight:400}
+.login-card label,.modal label,.payment-card label:not(.proof-upload){font-size:12px;letter-spacing:-.005em}
+table th{font-weight:700;letter-spacing:.1em}
+table td{font-size:12px;line-height:1.5}
+.stat-top,.stat-card>small,.muted{letter-spacing:-.005em}
+.text-button{min-height:34px}
+.text-button:hover{text-decoration:underline;text-underline-offset:3px}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
