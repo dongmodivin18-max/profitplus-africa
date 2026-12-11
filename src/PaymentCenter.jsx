@@ -16,6 +16,7 @@ export default function PaymentCenter({ user, profile, isAdmin, onBack }) {
   const [reference, setReference] = useState('')
   const [proof, setProof] = useState(null)
   const [requests, setRequests] = useState([])
+  const [customerProfiles, setCustomerProfiles] = useState({})
   const [proofUrls, setProofUrls] = useState({})
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
@@ -30,6 +31,10 @@ export default function PaymentCenter({ user, profile, isAdmin, onBack }) {
     if (error) { setError(error.message); return }
     setRequests(data || [])
     if (isAdmin && data?.length) {
+      const { data: people } = await supabase.from('profiles').select('id,user_code,full_name,business_name')
+      const peopleMap = {}
+      ;(people || []).forEach(person => { peopleMap[person.id] = person })
+      setCustomerProfiles(peopleMap)
       const urls = {}
       await Promise.all(data.map(async item => {
         const { data: signed } = await supabase.storage.from('payment-proofs').createSignedUrl(item.proof_path, 3600)
@@ -115,7 +120,7 @@ export default function PaymentCenter({ user, profile, isAdmin, onBack }) {
     <section className="payment-history">
       <div className="activity-head"><div><h2>{isAdmin ? 'Toutes les demandes' : 'Mes demandes'}</h2><p className="muted">{isAdmin ? 'Les abonnements ne sont activés qu’après approbation.' : 'Suivez le traitement de vos paiements.'}</p></div></div>
       {requests.length === 0 ? <div className="empty">Aucune demande de paiement pour le moment.</div> : requests.map(item => <article className="payment-request" key={item.id}>
-        <div className="request-main"><div className="request-status">{item.status === 'approved' ? <CheckCircle2/> : item.status === 'rejected' ? <XCircle/> : <Clock3/>}<b>{statusLabel[item.status]}</b></div><strong>{money(item.amount)} · {accounts[item.payment_method]?.label || item.payment_method}</strong><span className="muted">{dateLabel(item.created_at)} · {item.payer_phone}</span><small>Référence : {item.transaction_reference}</small>{item.admin_note && <small>Note : {item.admin_note}</small>}</div>
+        <div className="request-main"><div className="request-status">{item.status === 'approved' ? <CheckCircle2/> : item.status === 'rejected' ? <XCircle/> : <Clock3/>}<b>{statusLabel[item.status]}</b></div><strong>{money(item.amount)} · {accounts[item.payment_method]?.label || item.payment_method}</strong>{isAdmin && <span className="muted">{customerProfiles[item.user_id]?.full_name || 'Client'} · {customerProfiles[item.user_id]?.business_name || customerProfiles[item.user_id]?.user_code || item.user_id.slice(0,8)}</span>}<span className="muted">{dateLabel(item.created_at)} · {item.payer_phone}</span><small>Référence : {item.transaction_reference}</small>{item.admin_note && <small>Note : {item.admin_note}</small>}</div>
         {isAdmin && proofUrls[item.id] && <a href={proofUrls[item.id]} target="_blank" rel="noreferrer" className="proof-link">Voir la capture</a>}
         {isAdmin && item.status === 'pending' && <div className="request-actions"><button className="btn btn-primary" disabled={busy} onClick={() => review(item.id, 'approved')}><CheckCircle2 size={15}/> Approuver</button><button className="btn btn-outline" disabled={busy} onClick={() => review(item.id, 'rejected')}><XCircle size={15}/> Refuser</button></div>}
       </article>)}
