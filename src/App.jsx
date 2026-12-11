@@ -66,7 +66,8 @@ function App(){
       setUser(data.session?.user || null)
       await loadAccount(data.session?.user || null)
     })
-    const {data:{subscription}}=supabase.auth.onAuthStateChange((_event,session)=>{
+    const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+      if(event==='PASSWORD_RECOVERY'){setMode('recovery');setPage('login')}
       const current=session?.user || null
       setUser(current)
       if(current) setTimeout(()=>loadAccount(current),0)
@@ -82,7 +83,11 @@ function App(){
     e.preventDefault();setBusy(true);setError('');setMessage('')
     try{
       if(!isSupabaseConfigured) throw new Error('La connexion Supabase n’est pas encore configurée dans Vercel.')
-      if(mode==='signup'){
+      if(mode==='recovery'){
+        const {error}=await supabase.auth.updateUser({password})
+        if(error)throw error
+        setPassword('');setMode('login');setMessage('Votre mot de passe a été modifié. Vous pouvez vous connecter.')
+      }else if(mode==='signup'){
         const {data,error}=await supabase.auth.signUp({
           email:email.trim(),password,
           options:{data:{full_name:fullName.trim(),business_name:businessName.trim()}}
@@ -121,12 +126,12 @@ function App(){
       <div className="product-promo-wrap"><ProductPromo/></div>
       <section className="bottom-cta"><div><div className="eyebrow">PASSEZ À L’ACTION</div><h2>Donnez à votre commerce une gestion plus claire.</h2><p>Commencez simplement, et gardez une meilleure visibilité sur votre activité.</p></div><div className="hero-actions"><button className="btn btn-light" onClick={()=>{setMode('signup');nav('login')}}>Créer mon compte <ArrowUpRight size={17}/></button><a className="btn btn-whatsapp" href="https://wa.me/237654140694?text=Bonjour%20ProfitPlus%20Africa%2C%20j%E2%80%99ai%20besoin%20d%E2%80%99aide." target="_blank" rel="noreferrer"><MessageCircle size={17}/> Aide et support</a></div></section>
     </main>}
-    {page==='login'&&<main className="login-page"><div className="login-side"><div className="eyebrow"><span className="live-dot"/> PROFITPLUS AFRICA</div><h1>{mode==='signup'?'Votre commerce commence ici.':'Chaque décision compte.'}</h1><p>Gardez le contrôle de vos ventes et de vos dépenses, où que vous soyez.</p><div className="login-points"><span><Check/> Une gestion simple</span><span><Check/> Une vision claire</span><span><Check/> Sur votre téléphone</span></div></div><div className="login-card"><div className="login-logo"><Brand/></div><h2>{mode==='signup'?'Créer mon compte':'Bon retour parmi nous'}</h2><p className="muted">{mode==='signup'?'Créez votre espace professionnel.':'Connectez-vous à votre espace de gestion.'}</p><form onSubmit={submitAuth}>
+    {page==='login'&&<main className="login-page"><div className="login-side"><div className="eyebrow"><span className="live-dot"/> PROFITPLUS AFRICA</div><h1>{mode==='signup'?'Votre commerce commence ici.':'Chaque décision compte.'}</h1><p>Gardez le contrôle de vos ventes et de vos dépenses, où que vous soyez.</p><div className="login-points"><span><Check/> Une gestion simple</span><span><Check/> Une vision claire</span><span><Check/> Sur votre téléphone</span></div></div><div className="login-card"><div className="login-logo"><Brand/></div><h2>{mode==='signup'?'Créer mon compte':mode==='recovery'?'Choisir un nouveau mot de passe':'Bon retour parmi nous'}</h2><p className="muted">{mode==='signup'?'Créez votre espace professionnel.':mode==='recovery'?'Définissez un nouveau mot de passe sécurisé.':'Connectez-vous à votre espace de gestion.'}</p><form onSubmit={submitAuth}>
       {mode==='signup'&&<><label>Votre nom complet</label><input required value={fullName} onChange={e=>setFullName(e.target.value)} placeholder="Ex. Marie Ngo"/><label>Nom du commerce</label><input required value={businessName} onChange={e=>setBusinessName(e.target.value)} placeholder="Ex. Boutique Marie"/></>}
       <label>Adresse e-mail</label><input required type="email" placeholder="exemple@email.com" value={email} onChange={e=>setEmail(e.target.value)}/><label>Mot de passe</label><input required minLength={8} type="password" placeholder="8 caractères minimum" value={password} onChange={e=>setPassword(e.target.value)}/>
       {error&&<p className="auth-error" role="alert">{error}</p>}{message&&<p className="auth-success" role="status">{message}</p>}
-      <button className="btn btn-primary full" disabled={busy}>{busy?'Veuillez patienter…':mode==='signup'?'Créer mon compte':'Se connecter'} <ArrowUpRight size={17}/></button>
-      </form><p className="login-note">{mode==='signup'?'Après création, suivez les indications affichées pour finaliser votre accès.':'Vos opérations sont enregistrées dans votre espace privé.'}</p><button className="text-button" type="button" onClick={()=>{setMode(mode==='signup'?'login':'signup');setError('');setMessage('')}}>{mode==='signup'?'J’ai déjà un compte : me connecter':'Pas encore de compte ? Créer un compte'}</button>{mode==='login'&&<button className="text-button" type="button" disabled={busy} onClick={recoverPassword}>Mot de passe oublié ? Recevoir un lien</button>}<button className="text-button" onClick={()=>nav('home')}>Retour à l’accueil</button></div></main>}
+      <button className="btn btn-primary full" disabled={busy}>{busy?'Veuillez patienter…':mode==='signup'?'Créer mon compte':mode==='recovery'?'Enregistrer le nouveau mot de passe':'Se connecter'} <ArrowUpRight size={17}/></button>
+      </form><p className="login-note">{mode==='signup'?'Après création, suivez les indications affichées pour finaliser votre accès.':mode==='recovery'?'Votre nouveau mot de passe remplacera l’ancien.':'Vos opérations sont enregistrées dans votre espace privé.'}</p><button className="text-button" type="button" onClick={()=>{setMode(mode==='signup'?'login':'signup');setError('');setMessage('')}}>{mode==='signup'?'J’ai déjà un compte : me connecter':'Pas encore de compte ? Créer un compte'}</button>{mode==='login'&&<button className="text-button" type="button" disabled={busy} onClick={recoverPassword}>Mot de passe oublié ? Recevoir un lien</button>}<button className="text-button" onClick={()=>nav('home')}>Retour à l’accueil</button></div></main>}
     {page==='stock'&&user&&profile?.role!=='admin'&&profile?.subscription_plan==='business'&&profile?.subscription_expires_at&&new Date(profile.subscription_expires_at)>new Date()&&<StockManager user={user} onBack={()=>nav('dashboard')}/>}
     {page==='stock'&&user&&(profile?.subscription_plan!=='business'||!profile?.subscription_expires_at||new Date(profile.subscription_expires_at)<=new Date())&&<main className="payment-page"><section className="payment-plan"><div><span className="plan-kicker">FORMULE BUSINESS</span><h2>La gestion des stocks est réservée à Business.</h2><p>Passez à Business pour gérer vos produits, les entrées, les sorties et les alertes de stock.</p></div><strong>5 000 FCFA</strong><button className="btn btn-primary" onClick={()=>nav('payments')}>Voir les abonnements</button></section></main>}
     {page==='payments'&&user&&<PaymentCenter user={user} profile={profile} isAdmin={profile?.role==='admin'} onUpdated={()=>loadAccount(user)} onBack={()=>nav(profile?.role==='admin'?'admin':'dashboard')}/>}
